@@ -32,3 +32,7 @@ status: active
 - [Progress & Decision Queue](sdd/progress/01-auth-and-monitors.md)
 - [Closing Verification](sdd/verifications/01-auth-and-monitors.md)
 - [Closing Review](sdd/reviews/01-auth-and-monitors.md)
+
+### Milestone 2 — `02-connectors`
+
+- [Spec](sdd/specs/02-connectors.md) (`approved`)
