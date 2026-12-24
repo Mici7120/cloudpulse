@@ -4,3 +4,7 @@
 !*/.env.example
 */keys/
 */out/
+*/*.pem
+*/*.key
+*/*.pfx
+*/*.der

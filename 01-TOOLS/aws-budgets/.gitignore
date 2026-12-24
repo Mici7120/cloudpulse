@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+keys/
+out/
+*.p8
+*.p12
+*.jks
+*.pem
+*.key
+*.pfx
+*.der
+*.json
+!*.example.json
+__pycache__/
+*.pyc
+*.csv
