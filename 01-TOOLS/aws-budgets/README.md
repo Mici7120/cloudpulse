@@ -8,7 +8,7 @@ Use this connector when CloudPulse needs to track AWS budget definitions and ale
 
 ## Setup
 
-1. `cp .env.example .env && chmod 600 .env`
+1. `install -m 600 .env.example .env`
 2. Ensure AWS CLI v2 (`aws`) is installed locally and fill in `AWS_ACCOUNT_ID` and credentials (or use an AWS SSO/CLI profile via `AWS_PROFILE`; details in `CREDENTIALS.md`).
 3. `./test_connection.sh` — runs read-only `sts get-caller-identity` and `budgets describe-budgets --max-results 1`, and should end with `OK — ...`.
 

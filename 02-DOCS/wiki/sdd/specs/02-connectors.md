@@ -68,43 +68,43 @@ Estructura final bajo `01-TOOLS/`:
 
 | Proveedor | Directorio | Variables principales (`<TOOL>_<VAR>`) | Smoke-test de solo lectura (`test_connection.sh`) |
 | --- | --- | --- | --- |
-| Telegram | `01-TOOLS/telegram/` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `GET https://api.telegram.org/bot<TOKEN>/getMe` |
-| GitHub | `01-TOOLS/github/` | `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_WEBHOOK_SECRET` | `GET https://api.github.com/repos/<OWNER>/<REPO>` (o `/user` si falta repo) |
-| GCP Billing | `01-TOOLS/gcp-billing/` | `GCP_BILLING_ACCOUNT_ID`, `GCP_PROJECT_ID`, `GCP_ACCESS_TOKEN` / `GCP_CREDENTIALS_FILE` | `GET https://cloudbilling.googleapis.com/v1/billingAccounts/<ID>` (token OAuth o `gcloud` ADC) |
-| AWS Budgets | `01-TOOLS/aws-budgets/` | `AWS_ACCOUNT_ID`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | `aws sts get-caller-identity` y `aws budgets describe-budgets --account-id <ID> --max-results 1` |
+| Telegram | `01-TOOLS/telegram/` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (opcional) | `GET https://api.telegram.org/bot<TOKEN>/getMe` |
+| GitHub | `01-TOOLS/github/` | `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_WEBHOOK_SECRET` | `GET https://api.github.com/repos/<OWNER>/<REPO>` (ambos definidos) o `/user` (ambos vacíos) |
+| GCP Billing | `01-TOOLS/gcp-billing/` | `GCP_BILLING_ACCOUNT_ID`, `GCP_PROJECT_ID`, `GCP_ACCESS_TOKEN`, `GCP_CREDENTIALS_FILE` (reservada para backend/ADC) | `GET https://cloudbilling.googleapis.com/v1/billingAccounts/<ID>` (`GCP_ACCESS_TOKEN` o sesión local `gcloud`) |
+| AWS Budgets | `01-TOOLS/aws-budgets/` | `AWS_ACCOUNT_ID`, `AWS_REGION`, `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | `aws sts get-caller-identity` y `aws budgets describe-budgets --account-id <ID> --max-results 1` |
 | SMTP | `01-TOOLS/smtp/` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_TO` | Conexión TCP + handshake TLS/STARTTLS + `EHLO` + autenticación opcional (sin `DATA` ni envío de correo) |
-| Slack | `01-TOOLS/slack/` | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID`, `SLACK_WEBHOOK_URL` | `POST https://slack.com/api/auth.test` con `SLACK_BOT_TOKEN`; si solo hay `SLACK_WEBHOOK_URL`, valida formato HTTPS estricto sin enviar mensajes |
+| Slack | `01-TOOLS/slack/` | `SLACK_BOT_TOKEN` (`xoxb-...`), `SLACK_CHANNEL_ID`, `SLACK_WEBHOOK_URL` | `POST https://slack.com/api/auth.test` con `SLACK_BOT_TOKEN`; si solo hay `SLACK_WEBHOOK_URL`, valida formato HTTPS estricto sin enviar mensajes |
 | Discord | `01-TOOLS/discord/` | `DISCORD_WEBHOOK_URL` | `GET <DISCORD_WEBHOOK_URL>` (devuelve metadatos JSON del webhook sin publicar mensajes) |
 
-Nota de seguridad para Telegram: `curl` nunca debe pasar la URL con el token en flags de traza (`set -x` prohibido) ni imprimir la URL en mensajes de error. Se prefiere pasar la URL por stdin (`curl -K -`) o capturar errores sin eco del token.
+Nota de seguridad para los scripts `test_connection.sh`: ninguno usa `source` ni `set -a`; todos leen `.env` mediante un parser estricto en Python (rechaza symlinks, propietarios distintos al usuario actual y permisos abiertos de grupo/otros distintos de `0600`/`0400`), usan `curl -q --proto '=https' -K -` pasando secretos por `stdin` y nunca imprimen tokens ni URLs secretas.
 
 ## Qué debe respetar
 
 Según `02-DOCS/wiki/sdd/constitution.md` (v1.0.0) y `.rsc-risk.json`:
 
 1. **Fronteras del repositorio (Principio 9):** todos los archivos del conector viven exclusivamente en `01-TOOLS/<provider>/`; la documentación de gobernanza vive en `02-DOCS/wiki/`. No se modifica `backend/` ni `frontend/`.
-2. **Higiene de secretos (Principio 14):** cero secretos, tokens, correos personales reales o archivos `.env` commiteados. Cada `.env.example` contiene únicamente placeholders descriptivos. Cada `.gitignore` ignora `.env`, `keys/`, `out/` y claves/JSON locales.
+2. **Higiene de secretos (Principio 14):** cero secretos, tokens, correos personales reales o archivos `.env` commiteados. Cada `.env.example` contiene únicamente placeholders descriptivos. Cada `.gitignore` ignora `.env`, `.env.*` (`!.env.example`), `keys/`, `out/`, `*.pem`, `*.key`, `*.pfx`, `*.der` y claves/JSON locales (más `*.csv` en `aws-budgets`).
 3. **Estándar de conectores (Principio 15):** cada proveedor incluye `README.md`, `CREDENTIALS.md`, `.env.example`, `.gitignore` y `test_connection.sh` ejecutable.
 4. **Riesgo Tier 2 y gobernanza (Principios 11, 12, 13, 16):** `^01-TOOLS/` está clasificado como **Tier 2** en `.rsc-risk.json`; requiere `spec`, rama dedicada (`feat/02-connectors`), Pull Request, revisión humana explícita antes de merge, Conventional Commits en inglés sin emojis y autoría humana únicamente.
-5. **Solo lectura y no exposición de secretos en scripts:** todos los `test_connection.sh` usan `set -euo pipefail`, validan variables con `:?`, omiten valores sensibles en logs/errores y no producen efectos secundarios externos.
+5. **Solo lectura y no exposición de secretos en scripts:** todos los `test_connection.sh` usan `set -euo pipefail`, parsean `.env` sin evaluación shell, omiten valores sensibles en logs/errores y no producen efectos secundarios externos.
 
 ## Cómo lo demuestra
 
 La verificación de este hito se demuestra con:
 
 1. **Completitud estructural:** los 7 directorios contienen los 5 archivos requeridos y `test_connection.sh` tiene bit de ejecución (`+x`).
-2. **Validación estática de scripts:** `bash -n` sobre todos los `test_connection.sh` (y `shellcheck` si está instalado en el entorno), más `python3 -m py_compile` o prueba sintáctica del helper SMTP embebido.
-3. **Pruebas de fallo seguro sin `.env`:** ejecutar cada `./test_connection.sh` sin `.env` y comprobar que termina con exit code `!= 0` y mensaje claro en `stderr` (`ERROR: missing .../.env`).
-4. **Pruebas con `.env` simulado y validaciones locales:** comprobar comportamiento ante variables faltantes, formatos inválidos (por ejemplo, URL de webhook no HTTPS en Slack/Discord) y ausencia de eco de secretos en `stdout`/`stderr`.
-5. **Higiene de secretos y `spec gate`:** inspección de `git status` / `git diff` confirmando que no hay `.env` ni secretos, más ejecución de `npx --yes @ericrisco/rsc@4.1.8 spec gate --branch-check --repo . --branch feat/02-connectors` (o validación equivalente) con resultado `PASS`.
+2. **Validación estática de scripts:** `bash -n` sobre todos los `test_connection.sh` y `ast.parse` sobre todos los heredocs embebidos de Python 3 (`shellcheck` se registra si está instalado).
+3. **Pruebas de fallo seguro de `.env`:** ejecutar cada `./test_connection.sh` sin `.env`, con symlink y con permisos `0644`, comprobando exit code `!= 0`.
+4. **Pruebas con mocks locales (`curl`/`aws`/`gcloud` stubbed y SMTP loopback):** verificar rutas exitosas, errores HTTP `4xx`, fallo de red (`curl rc=6`), JSON no objeto (`[]`), respuesta `200 {}` incompleta, `account mismatch`, `SMTP_SECURITY=none` bloqueado fuera de loopback/con auth y ausencia de sentinelas secretos en `stdout`/`stderr`.
+5. **Higiene de secretos y `spec gate`:** inspección de `git status` / `git diff` confirmando cero `.env` ni secretos reales, más ejecución exacta de `npx --yes @ericrisco/rsc@4.1.8 spec gate --branch-check --repo . --branch feat/02-connectors` con resultado `RSC_BRANCH_CHECK_PASS`.
 
 ## Comportamiento
 
-- **Falta de `.env`:** el script imprime `ERROR: missing <ruta>/.env` en `stderr` y sale con código `1`.
-- **Variable obligatoria ausente o vacía:** el script falla de inmediato (`:?`) indicando el nombre de la variable faltante, sin imprimir valores de otras variables.
-- **Formato inválido en URLs o IDs:** en `slack`, `discord`, `gcp-billing`, `aws-budgets` y `smtp`, el script valida formato básico antes de abrir conexión de red (por ejemplo, `https://hooks.slack.com/services/...` o `https://discord.com/api/webhooks/...`).
-- **Respuesta HTTP/API de error:** el script falla con código `!= 0` y muestra el motivo seguro (código HTTP o campo `error`/`description` de la API), nunca el token/contraseña.
-- **Slack con solo webhook:** como los Incoming Webhooks de Slack no ofrecen un endpoint `GET` de solo lectura sin enviar un mensaje al canal, el script valida estrictamente el esquema/host/ruta y avisa explícitamente que la validación real requiere `SLACK_BOT_TOKEN` o un envío manual autorizado.
+- **Falta de `.env`, symlink, propietario incorrecto o permisos abiertos:** el script imprime `ERROR:` en `stderr` y sale con código `1`.
+- **Variable obligatoria ausente o vacía:** falla de inmediato (`:?` en conectores de variables obligatorias; comprobación explícita en Slack porque admite `SLACK_BOT_TOKEN` o `SLACK_WEBHOOK_URL`).
+- **Formato inválido en URLs, tokens, IDs o campos:** `telegram`, `github`, `gcp-billing`, `aws-budgets`, `smtp`, `slack` y `discord` validan sus entradas antes de abrir conexión de red (`GITHUB_OWNER`/`GITHUB_REPO` emparejados y sin `.`/`..`; `AWS_REGION`, `AWS_PROFILE` y par de claves estáticas; `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_FROM`/`SMTP_TO`, bloqueo de `none` con auth o fuera de loopback; `SLACK_BOT_TOKEN` restringido a `xoxb-`).
+- **Respuesta HTTP/API o CLI de error:** el script captura el código de salida real de `curl`/`aws`/`gcloud`, valida que el JSON sea un objeto `dict` con los campos de identidad esperados, sanitiza caracteres de control y falla con código `!= 0` sin eco de secretos.
+- **Slack con solo webhook:** como los Incoming Webhooks de Slack no ofrecen un endpoint `GET` de solo lectura sin enviar un mensaje al canal, el script valida estrictamente el esquema/host/ruta y avisa explícitamente que la validación real requiere `SLACK_BOT_TOKEN`.
 - **Éxito:** termina con código `0` y una línea final con prefijo `OK — ...` sin exponer secretos.
 
 ## Criterios de aceptación
@@ -112,32 +112,32 @@ La verificación de este hito se demuestra con:
 1. **Los 7 conectores creados según plantilla**
    - Given la plantilla `01-TOOLS/_TEMPLATE/`
    - When se inspecciona `01-TOOLS/`
-   - Then existen `telegram`, `github`, `gcp-billing`, `aws-budgets`, `smtp`, `slack` y `discord`, cada uno con `README.md`, `CREDENTIALS.md`, `.env.example`, `.gitignore` y `test_connection.sh` ejecutable.
+   - Then existen `telegram`, `github`, `gcp-billing`, `aws-budgets`, `smtp`, `slack` y `discord`, cada uno con `README.md`, `CREDENTIALS.md`, `.env.example`, `.gitignore` y `test_connection.sh` con permiso `+x`.
 
-2. **Sintaxis válida en todos los scripts**
+2. **Sintaxis válida en Bash y Python embebido**
    - Given todos los `01-TOOLS/<provider>/test_connection.sh`
-   - When se ejecuta `bash -n` sobre cada uno
-   - Then todos terminan con código de salida `0` y sin errores de sintaxis.
+   - When se ejecuta `bash -n` y `ast.parse` sobre cada bloque `python3 <<'PY'`
+   - Then todos terminan con código de salida `0`.
 
-3. **Fallo seguro sin archivo `.env`**
-   - Given un checkout limpio sin archivos `.env`
+3. **Fallo seguro con `.env` ausente, symlink o permisos abiertos**
+   - Given un entorno sin `.env`, con symlink `.env` o con `.env` en modo `0644`
    - When se ejecuta cada `01-TOOLS/<provider>/test_connection.sh`
-   - Then todos salen con código `!= 0` y reportan el archivo `.env` faltante en `stderr`.
+   - Then todos salen con código `1` y reportan el motivo en `stderr`.
 
-4. **Solo lectura y cero fugas de secretos**
-   - Given los scripts y plantillas `.env.example`
-   - When se revisa el diff completo y se prueban variables inválidas o placeholders
-   - Then ningún script realiza envíos/mutaciones, ningún token/contraseña se imprime en `stdout`/`stderr` y ningún `.env` ni credencial real está en Git.
+4. **Solo lectura, manejo de errores y cero fugas de secretos**
+   - Given pruebas locales con stubs de `curl`, `aws`, `gcloud` y servidor SMTP loopback usando tokens sentinela
+   - When se ejecutan casos de éxito, error HTTP `401`, fallo de red (`rc=6`), JSON inválido (`[]` / `{}`), mismatch de cuenta AWS y `SMTP_SECURITY=none` inseguro
+   - Then los códigos de salida coinciden con lo esperado y ningún token sentinela aparece en `stdout` ni `stderr`.
 
-5. **Documentación operativa completa por proveedor**
+5. **Documentación operativa y de mínimo privilegio completa**
    - Given cada `README.md` y `CREDENTIALS.md`
-   - When un desarrollador los lee
-   - Then encuentra caso de uso, pasos de setup, tabla de variables (`<TOOL>_<VAR>`), permisos mínimos recomendados, política de rotación y protocolo ante filtración.
+   - When se comprueban sus secciones requeridas
+   - Then todos incluyen `When to use`, `Setup` (con `install -m 600`), `Scripts`, `Operational notes`, `Provider dashboard`, tabla `Variables`, `Least-privilege guidance` y `If a credential leaks` (con `roles/serviceusage.serviceUsageConsumer` en GCP y `budgets:ViewBudget` como única acción IAM de Budgets en AWS).
 
-6. **Validación de `spec` y gobernanza Tier 2**
+6. **Puerta `spec gate` en verde**
    - Given la rama `feat/02-connectors`
-   - When se ejecuta la puerta `spec gate` y se revisa el PR
-   - Then la `spec` cumple el formato requerido, el PR usa Conventional Commits en inglés sin emojis y queda marcado para aprobación humana Tier 2.
+   - When se ejecuta `npx --yes @ericrisco/rsc@4.1.8 spec gate --branch-check --repo . --branch feat/02-connectors`
+   - Then devuelve código `0` y salida `RSC_BRANCH_CHECK_PASS`.
 
 ## Puntos a clarificar
 

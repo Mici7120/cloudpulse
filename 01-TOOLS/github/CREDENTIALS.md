@@ -19,7 +19,7 @@
 
 - Use a fine-grained PAT restricted to the specific CloudPulse repositories.
 - Grant only **Metadata: Read-only** for `test_connection.sh`; add **Deployments: Read-only** and **Actions: Read-only** only if the backend queries them.
-- Never grant write scopes (`contents:write`, `admin:repo_hook`) for monitoring/deployment ingestion.
+- Never grant write permissions (**Contents: Read and write**, **Webhooks: Read and write**, **Administration: Read and write**, or classic `admin:repo_hook`) for monitoring/deployment ingestion.
 
 ## Exceptions to the `<TOOL>_<VAR>` naming convention
 

@@ -8,7 +8,7 @@ Use this connector when operators want email alerts (or a secondary fallback cha
 
 ## Setup
 
-1. `cp .env.example .env && chmod 600 .env`
+1. `install -m 600 .env.example .env`
 2. Fill in your SMTP host, port, TLS mode, and app password / API key (details in `CREDENTIALS.md`).
 3. `./test_connection.sh` — opens a connection, negotiates TLS/STARTTLS, executes `EHLO`, and tests authentication when credentials are set (no email is sent). Should end with `OK — ...`.
 

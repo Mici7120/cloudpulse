@@ -8,7 +8,7 @@ Use this connector when operators want CloudPulse alerts delivered into a Slack 
 
 ## Setup
 
-1. `cp .env.example .env && chmod 600 .env`
+1. `install -m 600 .env.example .env`
 2. Configure `SLACK_BOT_TOKEN` (recommended for live read-only `auth.test` checks) and/or `SLACK_WEBHOOK_URL` (details in `CREDENTIALS.md`).
 3. `./test_connection.sh` — calls read-only `auth.test` when `SLACK_BOT_TOKEN` is set; if only `SLACK_WEBHOOK_URL` is configured, validates its HTTPS format without posting any message. Should end with `OK — ...`.
 

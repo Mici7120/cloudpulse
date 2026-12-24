@@ -8,7 +8,7 @@ Use this connector to correlate uptime/latency changes with GitHub deployments, 
 
 ## Setup
 
-1. `cp .env.example .env && chmod 600 .env`
+1. `install -m 600 .env.example .env`
 2. Fill in the real values from GitHub settings (instructions in `CREDENTIALS.md`).
 3. `./test_connection.sh` — performs a read-only call to `/repos/<owner>/<repo>` (when both `GITHUB_OWNER` and `GITHUB_REPO` are set) or `/user`, and should end with `OK — ...`.
 

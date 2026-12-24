@@ -8,7 +8,7 @@ Use this connector when alerting operators in a private chat or dedicated operat
 
 ## Setup
 
-1. `cp .env.example .env && chmod 600 .env`
+1. `install -m 600 .env.example .env`
 2. Fill in the real values from `@BotFather` and your target chat ID (instructions in `CREDENTIALS.md`).
 3. `./test_connection.sh` — verifies `getMe` in read-only mode (no message is sent) and should end with `OK — ...`.
 

@@ -8,7 +8,7 @@ Use this connector when operators want real-time CloudPulse alert notifications 
 
 ## Setup
 
-1. `cp .env.example .env && chmod 600 .env`
+1. `install -m 600 .env.example .env`
 2. Create a webhook in Discord (Channel Settings -> Integrations -> Webhooks) and paste the URL into `.env` (details in `CREDENTIALS.md`).
 3. `./test_connection.sh` — sends a read-only `GET` request to the webhook URL to fetch its metadata without posting any message, and should end with `OK — ...`.
 

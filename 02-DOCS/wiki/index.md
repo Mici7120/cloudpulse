@@ -36,3 +36,5 @@ status: active
 ### Milestone 2 — `02-connectors`
 
 - [Spec](sdd/specs/02-connectors.md) (`approved`)
+- [Verification](sdd/verifications/02-connectors.md) (`PASS`)
+- [Closing Review](sdd/reviews/02-connectors.md)

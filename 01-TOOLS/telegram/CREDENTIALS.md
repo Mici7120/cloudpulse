@@ -11,7 +11,7 @@
 | Variable | Type | Where to generate | Rotation |
 | --- | --- | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | secret | Open `@BotFather` -> `/newbot` (or `/mybots` -> API Token) | Rotate via `@BotFather` -> `/revoke` every 90-180 days or immediately after exposure |
-| `TELEGRAM_CHAT_ID` | config | Add bot to target chat/group, send a message, then inspect `getUpdates` locally (do not commit output) | Only changes when the destination chat/group changes |
+| `TELEGRAM_CHAT_ID` | config (optional) | Add bot to target chat/group, send a message, then inspect `getUpdates` locally (do not commit output) | Only changes when the destination chat/group changes |
 
 ## Least-privilege guidance
 

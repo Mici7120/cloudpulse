@@ -8,8 +8,8 @@ Use this connector when CloudPulse needs to verify access to a Google Cloud bill
 
 ## Setup
 
-1. `cp .env.example .env && chmod 600 .env`
-2. Fill in `GCP_BILLING_ACCOUNT_ID` and `GCP_PROJECT_ID` (and optionally `GCP_ACCESS_TOKEN` or configure local `gcloud`/ADC; details in `CREDENTIALS.md`).
+1. `install -m 600 .env.example .env`
+2. Fill in `GCP_BILLING_ACCOUNT_ID` and `GCP_PROJECT_ID` (and optionally `GCP_ACCESS_TOKEN`, or use an active local `gcloud` session; details in `CREDENTIALS.md`).
 3. `./test_connection.sh` — makes a read-only call to `cloudbilling.googleapis.com/v1/billingAccounts/<ID>` and should end with `OK — ...`.
 
 ## Scripts

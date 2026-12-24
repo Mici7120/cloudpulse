@@ -20,8 +20,8 @@
 ## Least-privilege guidance
 
 - Attach a minimal read-only IAM policy allowing only:
-  - `sts:GetCallerIdentity`
-  - `budgets:ViewBudget` (or `budgets:DescribeBudgets` / `budgets:ListBudgets`)
+  - `budgets:ViewBudget` (authorizes `aws budgets describe-budgets`)
+- `sts:GetCallerIdentity` requires no explicit IAM `Allow` permission (it only fails if explicitly denied).
 - Never attach `AdministratorAccess`, `PowerUserAccess`, or `budgets:ModifyBudget` to monitoring credentials.
 
 ## Exceptions to the `<TOOL>_<VAR>` naming convention
